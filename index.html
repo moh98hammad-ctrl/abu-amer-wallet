@@ -36,7 +36,7 @@
                         <h1 class="text-base md:text-lg font-bold text-amber-400">المحفظة المالية الشخصية</h1>
                         <span id="syncStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">حفظ محلي</span>
                     </div>
-                    <p class="text-xs text-slate-400">مصاريف، إيرادات، رصيد مدور، ديون لي، والذهب</p>
+                    <p class="text-xs text-slate-400">مصاريف، إيرادات، رصيد مدور، ديون لي وعليّ، والذهب</p>
                 </div>
             </div>
 
@@ -76,7 +76,7 @@
             <div id="monthsGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12 gap-2"></div>
         </section>
 
-        <!-- بطاقات الملخص الشهري والرصيد المدور وهوامش النسب -->
+        <!-- بطاقات الملخص الشهري والرصيد المدور وصافي الكاش وهوامش النسب -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
             <!-- رصيد مدور للشهر -->
             <div class="bg-amber-50 rounded-2xl p-4 shadow-sm border border-amber-200">
@@ -100,10 +100,11 @@
                 <p id="totalExpenseEl" class="text-xl font-extrabold text-rose-600 mt-1">0.00 <span class="text-xs">د.أ</span></p>
             </div>
 
-            <!-- صافي الرصيد النهائي شامل المدور -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border-r-4 border-slate-800">
-                <p class="text-xs font-bold text-slate-400">الرصيد المتاح (مع المدور)</p>
-                <p id="netBalanceEl" class="text-xl font-extrabold text-slate-800 mt-1">0.00 <span class="text-xs">د.أ</span></p>
+            <!-- صافي الكاش المفروض يكون معك -->
+            <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm border-r-4 border-amber-400">
+                <p class="text-xs font-bold text-amber-300">الصافي (الكاش المفروض معك)</p>
+                <p id="netBalanceEl" class="text-xl font-extrabold text-white mt-1">0.00 <span class="text-xs text-amber-300">د.أ</span></p>
+                <p id="cashStatusNoteEl" class="text-[11px] text-slate-300 mt-0.5">رصيد مدور + إيرادات - مصاريف</p>
             </div>
 
             <!-- هامش أعلى مصروف -->
@@ -211,7 +212,7 @@
             </section>
         </div>
 
-        <!-- ==================== قسم الديون لي والذهب بالغرام ==================== -->
+        <!-- ==================== قسم الديون لي والديون عليّ ==================== -->
         <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
             <!-- ديون لي على الآخرين -->
@@ -219,7 +220,7 @@
                 <div class="flex items-center justify-between border-b pb-3">
                     <div>
                         <h3 class="text-base font-extrabold text-slate-900">ديون لي (مبالغ أطلبها من الآخرين)</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">تسجيل من عليه دين لك ومتابعة السداد</p>
+                        <p class="text-xs text-slate-500 mt-0.5">عند تحويل الحالة إلى «مسدد» يظهر المبلغ تلقائياً في الإيرادات</p>
                     </div>
                     <div class="bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-xl text-left">
                         <p class="text-[11px] font-bold text-sky-700">المستحق لك الآن</p>
@@ -253,34 +254,26 @@
                 </div>
             </div>
 
-            <!-- محفظة الذهب بالغرام -->
+            <!-- ديون عليّ (التزامات للآخرين) -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
                 <div class="flex items-center justify-between border-b pb-3">
                     <div>
-                        <h3 class="text-base font-extrabold text-slate-900">رصيد الذهب (بالغرام)</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">تسجيل شراء أو صرف غرامات الذهب</p>
+                        <h3 class="text-base font-extrabold text-slate-900">ديون عليّ (التزامات للآخرين)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">عند تحويل الحالة إلى «مسدد» ينزل المبلغ تلقائياً في المصاريف</p>
                     </div>
-                    <div class="bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-xl text-left">
-                        <p class="text-[11px] font-bold text-amber-800">إجمالي الذهب لديك</p>
-                        <p id="totalGoldGramsEl" class="text-base font-extrabold text-amber-950">0.00 غرام</p>
+                    <div class="bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl text-left">
+                        <p class="text-[11px] font-bold text-rose-700">المترتب عليك الآن</p>
+                        <p id="totalPayablesEl" class="text-base font-extrabold text-rose-900">0.00 د.أ</p>
                     </div>
                 </div>
 
-                <form onsubmit="addGoldEntry(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <select id="goldActionSelect" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-white focus:outline-none focus:border-slate-900">
-                        <option value="buy">شراء ذهب (+ غرام)</option>
-                        <option value="sell">بيع / صرف ذهب (- غرام)</option>
-                    </select>
-                    <input type="number" id="goldGramsInput" step="0.01" min="0.01" required placeholder="عدد الغرامات (مثال: 10.5)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-slate-900">
-                    <select id="goldKaratSelect" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold bg-white focus:outline-none focus:border-slate-900">
-                        <option value="عيار 21">عيار 21</option>
-                        <option value="عيار 24">عيار 24</option>
-                        <option value="عيار 18">عيار 18</option>
-                    </select>
-                    <input type="date" id="goldDateInput" required class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-slate-900">
-                    <input type="text" id="goldNoteInput" placeholder="البيان / قيمة الشراء أو ملاحظة" class="sm:col-span-2 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-slate-900">
-                    <button type="submit" class="sm:col-span-2 bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-extrabold py-2.5 rounded-xl transition">
-                        + تسجيل حركة الذهب
+                <form onsubmit="addOwedDebt(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input type="text" id="owedPersonInput" required placeholder="الجهة أو الشخص الدائن" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-slate-900">
+                    <input type="number" id="owedAmountInput" step="0.01" min="0.01" required placeholder="المبلغ (د.أ)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-slate-900">
+                    <input type="date" id="owedDateInput" required class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-slate-900">
+                    <input type="text" id="owedNoteInput" placeholder="البيان / تفاصيل الالتزام (اختياري)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-slate-900">
+                    <button type="submit" class="sm:col-span-2 bg-rose-700 hover:bg-rose-800 text-white text-sm font-bold py-2.5 rounded-xl transition">
+                        + إضافة دين عليّ
                     </button>
                 </form>
 
@@ -288,18 +281,65 @@
                     <table class="w-full text-right border-collapse">
                         <thead>
                             <tr class="bg-slate-100 text-slate-600 text-xs border-b border-slate-200">
-                                <th class="py-2.5 px-3 rounded-tr-lg">التاريخ</th>
-                                <th class="py-2.5 px-3">العيار / الحركة</th>
-                                <th class="py-2.5 px-3">البيان</th>
-                                <th class="py-2.5 px-3">الغرامات</th>
+                                <th class="py-2.5 px-3 rounded-tr-lg">الجهة / الشخص</th>
+                                <th class="py-2.5 px-3">المبلغ</th>
+                                <th class="py-2.5 px-3">التاريخ / البيان</th>
+                                <th class="py-2.5 px-3">الحالة</th>
                                 <th class="py-2.5 px-3 rounded-tl-lg text-center">إجراء</th>
                             </tr>
                         </thead>
-                        <tbody id="goldTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                        <tbody id="owedDebtsTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
                     </table>
                 </div>
             </div>
 
+        </section>
+
+        <!-- محفظة الذهب بالغرام -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">رصيد الذهب (بالغرام)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">تسجيل شراء أو صرف غرامات الذهب</p>
+                </div>
+                <div class="bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-xl text-left">
+                    <p class="text-[11px] font-bold text-amber-800">إجمالي الذهب لديك</p>
+                    <p id="totalGoldGramsEl" class="text-base font-extrabold text-amber-950">0.00 غرام</p>
+                </div>
+            </div>
+
+            <form onsubmit="addGoldEntry(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <select id="goldActionSelect" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-white focus:outline-none focus:border-slate-900">
+                    <option value="buy">شراء ذهب (+ غرام)</option>
+                    <option value="sell">بيع / صرف ذهب (- غرام)</option>
+                </select>
+                <input type="number" id="goldGramsInput" step="0.01" min="0.01" required placeholder="عدد الغرامات (مثال: 10.5)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-slate-900">
+                <select id="goldKaratSelect" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold bg-white focus:outline-none focus:border-slate-900">
+                    <option value="عيار 21">عيار 21</option>
+                    <option value="عيار 24">عيار 24</option>
+                    <option value="عيار 18">عيار 18</option>
+                </select>
+                <input type="date" id="goldDateInput" required class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-slate-900">
+                <input type="text" id="goldNoteInput" placeholder="البيان / قيمة الشراء أو ملاحظة" class="sm:col-span-2 lg:col-span-3 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-slate-900">
+                <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-extrabold py-2.5 rounded-xl transition">
+                    + تسجيل حركة الذهب
+                </button>
+            </form>
+
+            <div class="overflow-x-auto max-h-64">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-600 text-xs border-b border-slate-200">
+                            <th class="py-2.5 px-3 rounded-tr-lg">التاريخ</th>
+                            <th class="py-2.5 px-3">العيار / الحركة</th>
+                            <th class="py-2.5 px-3">البيان</th>
+                            <th class="py-2.5 px-3">الغرامات</th>
+                            <th class="py-2.5 px-3 rounded-tl-lg text-center">إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="goldTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+                </table>
+            </div>
         </section>
     </main>
 
@@ -432,12 +472,14 @@
         let transactions = JSON.parse(localStorage.getItem('abuAmerFinanceData')) || [];
         let manualCarryOvers = JSON.parse(localStorage.getItem('abuAmerCarryOvers')) || {};
         let debtsList = JSON.parse(localStorage.getItem('abuAmerDebtsList')) || [];
+        let owedDebtsList = JSON.parse(localStorage.getItem('abuAmerOwedDebtsList')) || [];
         let goldEntries = JSON.parse(localStorage.getItem('abuAmerGoldEntries')) || [];
 
         function persistLocal() {
             localStorage.setItem('abuAmerFinanceData', JSON.stringify(transactions));
             localStorage.setItem('abuAmerCarryOvers', JSON.stringify(manualCarryOvers));
             localStorage.setItem('abuAmerDebtsList', JSON.stringify(debtsList));
+            localStorage.setItem('abuAmerOwedDebtsList', JSON.stringify(owedDebtsList));
             localStorage.setItem('abuAmerGoldEntries', JSON.stringify(goldEntries));
         }
 
@@ -462,6 +504,7 @@
                         const data = doc.data();
                         if (data.manualCarryOvers) manualCarryOvers = data.manualCarryOvers;
                         if (data.debtsList) debtsList = data.debtsList;
+                        if (data.owedDebtsList) owedDebtsList = data.owedDebtsList;
                         if (data.goldEntries) goldEntries = data.goldEntries;
                         persistLocal();
                         refreshCurrentView();
@@ -478,6 +521,7 @@
                 await db.collection("personal_finance_meta").doc("state").set({
                     manualCarryOvers,
                     debtsList,
+                    owedDebtsList,
                     goldEntries
                 }, { merge: true });
             }
@@ -517,6 +561,7 @@
             const defaultDate = `${selectedYear}-${monthStr}-${dayStr}`;
             document.getElementById('dateInput').value = defaultDate;
             document.getElementById('debtDateInput').value = defaultDate;
+            document.getElementById('owedDateInput').value = defaultDate;
             document.getElementById('goldDateInput').value = defaultDate;
         }
 
@@ -572,6 +617,7 @@
             }
         }
 
+        // ==================== الرصيد المدور ====================
         function getMonthTotals(year, month) {
             let inc = 0, exp = 0;
             transactions.filter(t => t.year === year && t.month === month).forEach(item => {
@@ -610,6 +656,30 @@
             renderDashboard();
         }
 
+        // ==================== حركات المصاريف والإيرادات ====================
+        async function saveTransactionItem(item) {
+            if (useFirebase) {
+                await db.collection("personal_finance_abu_amer").add(item);
+            } else {
+                transactions.push(item);
+                persistLocal();
+                renderDashboard();
+            }
+        }
+
+        async function removeLinkedTransactions(fieldName, refId) {
+            const matching = transactions.filter(t => t[fieldName] === refId);
+            if (!matching.length) return;
+            if (useFirebase) {
+                for (const m of matching) {
+                    if (m.docId) await db.collection("personal_finance_abu_amer").doc(m.docId).delete();
+                }
+            } else {
+                transactions = transactions.filter(t => t[fieldName] !== refId);
+                persistLocal();
+            }
+        }
+
         async function addTransaction(e) {
             e.preventDefault();
             const type = document.getElementById('entryType').value;
@@ -635,13 +705,7 @@
             btn.disabled = true;
             btn.textContent = 'جاري الحفظ...';
 
-            if (useFirebase) {
-                await db.collection("personal_finance_abu_amer").add(newItem);
-            } else {
-                transactions.push(newItem);
-                persistLocal();
-                renderDashboard();
-            }
+            await saveTransactionItem(newItem);
 
             document.getElementById('amountInput').value = '';
             document.getElementById('noteInput').value = '';
@@ -660,6 +724,7 @@
             }
         }
 
+        // ==================== الديون لي على الآخرين ====================
         async function addDebt(e) {
             e.preventDefault();
             const person = document.getElementById('debtPersonInput').value.trim();
@@ -685,16 +750,39 @@
         }
 
         async function toggleDebtPaid(id) {
-            debtsList = debtsList.map(d => d.id === id ? { ...d, paid: !d.paid } : d);
+            const target = debtsList.find(d => d.id === id);
+            if (!target) return;
+            const nextPaid = !target.paid;
+            debtsList = debtsList.map(d => d.id === id ? { ...d, paid: nextPaid } : d);
             await syncMetaToCloud();
-            renderDebts();
+
+            if (nextPaid) {
+                const m = String(selectedMonth + 1).padStart(2, '0');
+                const dStr = String(new Date().getDate()).padStart(2, '0');
+                await saveTransactionItem({
+                    id: Date.now(),
+                    debtRefId: id,
+                    year: selectedYear,
+                    month: selectedMonth,
+                    type: 'income',
+                    category: 'إيرادات إضافية',
+                    amount: target.amount,
+                    date: `${selectedYear}-${m}-${dStr}`,
+                    note: `سداد دين من ${target.person}${target.note ? ' - ' + target.note : ''}`
+                });
+            } else {
+                await removeLinkedTransactions('debtRefId', id);
+                renderDashboard();
+            }
         }
 
         async function deleteDebt(id) {
             if (!confirm('حذف هذا السجل من قائمة الديون؟')) return;
+            await removeLinkedTransactions('debtRefId', id);
             debtsList = debtsList.filter(d => d.id !== id);
             await syncMetaToCloud();
             renderDebts();
+            renderDashboard();
         }
 
         function renderDebts() {
@@ -714,7 +802,7 @@
 
             debtsList.forEach(d => {
                 const tr = document.createElement('tr');
-                tr.className = `hover:bg-slate-50 ${d.paid ? 'opacity-60' : ''}`;
+                tr.className = `hover:bg-slate-50 ${d.paid ? 'opacity-70' : ''}`;
                 tr.innerHTML = `
                     <td class="py-2.5 px-3 font-bold text-slate-800">${d.person}</td>
                     <td class="py-2.5 px-3 font-extrabold text-sky-700 whitespace-nowrap">${d.amount.toFixed(2)} د.أ</td>
@@ -724,7 +812,7 @@
                     </td>
                     <td class="py-2.5 px-3">
                         <button onclick="toggleDebtPaid(${d.id})" class="px-2 py-1 rounded-full text-[11px] font-bold ${d.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                            ${d.paid ? 'تم السداد' : 'مستحق'}
+                            ${d.paid ? 'مسدد' : 'مستحق'}
                         </button>
                     </td>
                     <td class="py-2.5 px-3 text-center">
@@ -735,6 +823,106 @@
             });
         }
 
+        // ==================== ديون عليّ (التزامات للآخرين) ====================
+        async function addOwedDebt(e) {
+            e.preventDefault();
+            const person = document.getElementById('owedPersonInput').value.trim();
+            const amount = parseFloat(document.getElementById('owedAmountInput').value);
+            const date = document.getElementById('owedDateInput').value;
+            const note = document.getElementById('owedNoteInput').value.trim();
+            if (!person || !amount || amount <= 0) return;
+
+            owedDebtsList.unshift({
+                id: Date.now(),
+                person,
+                amount,
+                date,
+                note,
+                paid: false
+            });
+
+            await syncMetaToCloud();
+            document.getElementById('owedPersonInput').value = '';
+            document.getElementById('owedAmountInput').value = '';
+            document.getElementById('owedNoteInput').value = '';
+            renderOwedDebts();
+        }
+
+        async function toggleOwedDebtPaid(id) {
+            const target = owedDebtsList.find(d => d.id === id);
+            if (!target) return;
+            const nextPaid = !target.paid;
+            owedDebtsList = owedDebtsList.map(d => d.id === id ? { ...d, paid: nextPaid } : d);
+            await syncMetaToCloud();
+
+            if (nextPaid) {
+                const m = String(selectedMonth + 1).padStart(2, '0');
+                const dStr = String(new Date().getDate()).padStart(2, '0');
+                await saveTransactionItem({
+                    id: Date.now(),
+                    owedRefId: id,
+                    year: selectedYear,
+                    month: selectedMonth,
+                    type: 'expense',
+                    category: 'مصاريف أساسية',
+                    amount: target.amount,
+                    date: `${selectedYear}-${m}-${dStr}`,
+                    note: `سداد دين لـ ${target.person}${target.note ? ' - ' + target.note : ''}`
+                });
+            } else {
+                await removeLinkedTransactions('owedRefId', id);
+                renderDashboard();
+            }
+        }
+
+        async function deleteOwedDebt(id) {
+            if (!confirm('حذف هذا الالتزام؟')) return;
+            await removeLinkedTransactions('owedRefId', id);
+            owedDebtsList = owedDebtsList.filter(d => d.id !== id);
+            await syncMetaToCloud();
+            renderOwedDebts();
+            renderDashboard();
+        }
+
+        function renderOwedDebts() {
+            const tbody = document.getElementById('owedDebtsTableBody');
+            tbody.innerHTML = '';
+            let totalUnpaid = 0;
+
+            owedDebtsList.forEach(d => {
+                if (!d.paid) totalUnpaid += d.amount;
+            });
+            document.getElementById('totalPayablesEl').textContent = `${totalUnpaid.toFixed(2)} د.أ`;
+
+            if (owedDebtsList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-slate-400 font-semibold">لا توجد ديون مترتبة عليك</td></tr>`;
+                return;
+            }
+
+            owedDebtsList.forEach(d => {
+                const tr = document.createElement('tr');
+                tr.className = `hover:bg-slate-50 ${d.paid ? 'opacity-65' : ''}`;
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-bold text-slate-800">${d.person}</td>
+                    <td class="py-2.5 px-3 font-extrabold text-rose-700 whitespace-nowrap">${d.amount.toFixed(2)} د.أ</td>
+                    <td class="py-2.5 px-3 text-slate-600">
+                        <div>${d.date}</div>
+                        ${d.note ? `<div class="text-[11px] text-slate-400">${d.note}</div>` : ''}
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <button onclick="toggleOwedDebtPaid(${d.id})" class="px-2 py-1 rounded-full text-[11px] font-bold ${d.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${d.paid ? 'مسدد' : 'مستحق'}
+                        </button>
+                    </td>
+                    <td class="py-2.5 px-3 text-center">
+                        <button onclick="deleteOwedDebt(${d.id})" class="text-slate-400 hover:text-rose-600 font-bold">حذف</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ==================== رصيد الذهب بالغرام ====================
         async function addGoldEntry(e) {
             e.preventDefault();
             const action = document.getElementById('goldActionSelect').value;
@@ -807,6 +995,7 @@
             });
         }
 
+        // ==================== العرض الشهري والتقرير السنوي ====================
         function getTopCategory(map, total) {
             let topName = "لا يوجد";
             let topVal = 0;
@@ -852,8 +1041,11 @@
             document.getElementById('totalExpenseEl').innerHTML = `${totalExpense.toFixed(2)} <span class="text-xs">د.أ</span>`;
 
             const netEl = document.getElementById('netBalanceEl');
-            netEl.innerHTML = `${availableBalance.toFixed(2)} <span class="text-xs">د.أ</span>`;
-            netEl.className = `text-xl font-extrabold mt-1 ${availableBalance >= 0 ? 'text-slate-900' : 'text-rose-600'}`;
+            netEl.innerHTML = `${availableBalance.toFixed(2)} <span class="text-xs text-amber-300">د.أ</span>`;
+            netEl.className = `text-xl font-extrabold mt-1 ${availableBalance >= 0 ? 'text-white' : 'text-rose-300'}`;
+            document.getElementById('cashStatusNoteEl').textContent = availableBalance >= 0
+                ? 'الكاش المفروض يكون معك حالياً'
+                : 'عجز في الكاش مقارنة بالمصاريف';
 
             const topExp = getTopCategory(expMap, totalExpense);
             document.getElementById('topExpenseNameEl').textContent = topExp.name;
@@ -902,6 +1094,7 @@
             }
 
             renderDebts();
+            renderOwedDebts();
             renderGold();
         }
 
