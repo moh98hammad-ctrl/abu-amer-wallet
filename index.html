@@ -42,10 +42,10 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 <div class="flex bg-slate-800 p-1 rounded-xl border border-slate-700">
-                    <button type="button" id="navMonthlyBtn" onclick="switchView('monthly')" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-900 transition">
+                    <button id="navMonthlyBtn" onclick="switchView('monthly')" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-900 transition">
                         العرض الشهري
                     </button>
-                    <button type="button" id="navAnnualBtn" onclick="switchView('annual')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
+                    <button id="navAnnualBtn" onclick="switchView('annual')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
                         التقرير السنوي
                     </button>
                 </div>
@@ -57,23 +57,15 @@
                     <option value="2028">2028</option>
                 </select>
 
-                <button type="button" onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
                     تصدير Excel
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- تنبيه حالة الحفظ -->
-    <div id="toastBanner" class="max-w-6xl mx-auto px-4 mt-3 hidden">
-        <div id="toastInner" class="rounded-xl px-4 py-2.5 text-xs md:text-sm font-bold flex items-center justify-between shadow-sm border">
-            <span id="toastMessage"></span>
-            <button type="button" onclick="hideToast()" class="text-xs opacity-70 hover:opacity-100">✕</button>
-        </div>
-    </div>
-
     <!-- ==================== 1. واجهة العرض الشهري ==================== -->
-    <main id="monthlyView" class="max-w-6xl mx-auto px-4 mt-4 space-y-6">
+    <main id="monthlyView" class="max-w-6xl mx-auto px-4 mt-6 space-y-6">
 
         <!-- شريط اختيار الشهر -->
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
@@ -152,22 +144,22 @@
                     <input type="hidden" id="entryType" value="expense">
 
                     <div>
-                        <label for="categorySelect" class="block text-xs font-bold text-slate-600 mb-1">البند / التصنيف</label>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">البند / التصنيف</label>
                         <select id="categorySelect" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-slate-900 bg-white"></select>
                     </div>
 
                     <div>
-                        <label for="amountInput" class="block text-xs font-bold text-slate-600 mb-1">القيمة (د.أ)</label>
-                        <input type="number" id="amountInput" step="0.01" min="0.01" inputmode="decimal" required placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:border-slate-900">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">القيمة (د.أ)</label>
+                        <input type="number" id="amountInput" step="0.01" min="0.01" required placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:border-slate-900">
                     </div>
 
                     <div>
-                        <label for="dateInput" class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
                         <input type="date" id="dateInput" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-slate-900">
                     </div>
 
                     <div>
-                        <label for="noteInput" class="block text-xs font-bold text-slate-600 mb-1">البيان / التفاصيل</label>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">البيان / التفاصيل</label>
                         <input type="text" id="noteInput" required placeholder="مثال: فاتورة كهرباء، راتب، صدقة..." class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-slate-900">
                     </div>
 
@@ -238,7 +230,7 @@
 
                 <form onsubmit="addDebt(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input type="text" id="debtPersonInput" required placeholder="اسم الشخص" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-slate-900">
-                    <input type="number" id="debtAmountInput" step="0.01" min="0.01" inputmode="decimal" required placeholder="المبلغ (د.أ)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-slate-900">
+                    <input type="number" id="debtAmountInput" step="0.01" min="0.01" required placeholder="المبلغ (د.أ)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-slate-900">
                     <input type="date" id="debtDateInput" required class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-slate-900">
                     <input type="text" id="debtNoteInput" placeholder="البيان / سبب الدين (اختياري)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-slate-900">
                     <button type="submit" class="sm:col-span-2 bg-sky-700 hover:bg-sky-800 text-white text-sm font-bold py-2.5 rounded-xl transition">
@@ -277,7 +269,7 @@
 
                 <form onsubmit="addOwedDebt(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input type="text" id="owedPersonInput" required placeholder="الجهة أو الشخص الدائن" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-slate-900">
-                    <input type="number" id="owedAmountInput" step="0.01" min="0.01" inputmode="decimal" required placeholder="المبلغ (د.أ)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-slate-900">
+                    <input type="number" id="owedAmountInput" step="0.01" min="0.01" required placeholder="المبلغ (د.أ)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-slate-900">
                     <input type="date" id="owedDateInput" required class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-slate-900">
                     <input type="text" id="owedNoteInput" placeholder="البيان / تفاصيل الالتزام (اختياري)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-slate-900">
                     <button type="submit" class="sm:col-span-2 bg-rose-700 hover:bg-rose-800 text-white text-sm font-bold py-2.5 rounded-xl transition">
@@ -321,7 +313,7 @@
                     <option value="buy">شراء ذهب (+ غرام)</option>
                     <option value="sell">بيع / صرف ذهب (- غرام)</option>
                 </select>
-                <input type="number" id="goldGramsInput" step="0.01" min="0.01" inputmode="decimal" required placeholder="عدد الغرامات (مثال: 10.5)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-slate-900">
+                <input type="number" id="goldGramsInput" step="0.01" min="0.01" required placeholder="عدد الغرامات (مثال: 10.5)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-slate-900">
                 <select id="goldKaratSelect" class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold bg-white focus:outline-none focus:border-slate-900">
                     <option value="عيار 21">عيار 21</option>
                     <option value="عيار 24">عيار 24</option>
@@ -358,7 +350,7 @@
                 <h2 class="text-lg md:text-xl font-extrabold text-amber-400">التقرير المالي السنوي الشامل - سنة <span id="annualYearTitle">2026</span></h2>
                 <p class="text-xs text-slate-300 mt-1">ملخص تراكمي لجميع الأشهر الـ 12 وتحليل الهوامش السنوية</p>
             </div>
-            <button type="button" onclick="switchView('monthly')" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+            <button onclick="switchView('monthly')" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
                 ← العودة للإدخال الشهري
             </button>
         </div>
@@ -473,69 +465,22 @@
             "إيرادات إضافية"
         ];
 
-        function safeJsonParse(key, fallback) {
-            try {
-                const raw = localStorage.getItem(key);
-                if (!raw) return fallback;
-                const parsed = JSON.parse(raw);
-                return parsed ?? fallback;
-            } catch (e) {
-                return fallback;
-            }
-        }
-
         let selectedYear = "2026";
         let selectedMonth = new Date().getMonth();
         let currentView = "monthly";
 
-        let transactions = safeJsonParse('abuAmerFinanceData', []);
-        let manualCarryOvers = safeJsonParse('abuAmerCarryOvers', {});
-        let debtsList = safeJsonParse('abuAmerDebtsList', []);
-        let owedDebtsList = safeJsonParse('abuAmerOwedDebtsList', []);
-        let goldEntries = safeJsonParse('abuAmerGoldEntries', []);
-
-        if (!Array.isArray(transactions)) transactions = [];
-        if (!manualCarryOvers || typeof manualCarryOvers !== 'object') manualCarryOvers = {};
-        if (!Array.isArray(debtsList)) debtsList = [];
-        if (!Array.isArray(owedDebtsList)) owedDebtsList = [];
-        if (!Array.isArray(goldEntries)) goldEntries = [];
-
-        let toastTimer = null;
-        function showToast(msg, variant = 'success') {
-            const banner = document.getElementById('toastBanner');
-            const inner = document.getElementById('toastInner');
-            const textEl = document.getElementById('toastMessage');
-            textEl.textContent = msg;
-
-            if (variant === 'error') {
-                inner.className = 'rounded-xl px-4 py-2.5 text-xs md:text-sm font-bold flex items-center justify-between shadow-sm border bg-rose-50 text-rose-900 border-rose-200';
-            } else {
-                inner.className = 'rounded-xl px-4 py-2.5 text-xs md:text-sm font-bold flex items-center justify-between shadow-sm border bg-emerald-50 text-emerald-900 border-emerald-200';
-            }
-
-            banner.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                banner.classList.add('hidden');
-            }, 3500);
-        }
-
-        function hideToast() {
-            document.getElementById('toastBanner').classList.add('hidden');
-        }
+        let transactions = JSON.parse(localStorage.getItem('abuAmerFinanceData')) || [];
+        let manualCarryOvers = JSON.parse(localStorage.getItem('abuAmerCarryOvers')) || {};
+        let debtsList = JSON.parse(localStorage.getItem('abuAmerDebtsList')) || [];
+        let owedDebtsList = JSON.parse(localStorage.getItem('abuAmerOwedDebtsList')) || [];
+        let goldEntries = JSON.parse(localStorage.getItem('abuAmerGoldEntries')) || [];
 
         function persistLocal() {
-            try {
-                localStorage.setItem('abuAmerFinanceData', JSON.stringify(transactions));
-                localStorage.setItem('abuAmerCarryOvers', JSON.stringify(manualCarryOvers));
-                localStorage.setItem('abuAmerDebtsList', JSON.stringify(debtsList));
-                localStorage.setItem('abuAmerOwedDebtsList', JSON.stringify(owedDebtsList));
-                localStorage.setItem('abuAmerGoldEntries', JSON.stringify(goldEntries));
-                return true;
-            } catch (e) {
-                console.error("localStorage save error:", e);
-                return false;
-            }
+            localStorage.setItem('abuAmerFinanceData', JSON.stringify(transactions));
+            localStorage.setItem('abuAmerCarryOvers', JSON.stringify(manualCarryOvers));
+            localStorage.setItem('abuAmerDebtsList', JSON.stringify(debtsList));
+            localStorage.setItem('abuAmerOwedDebtsList', JSON.stringify(owedDebtsList));
+            localStorage.setItem('abuAmerGoldEntries', JSON.stringify(goldEntries));
         }
 
         function init() {
@@ -612,11 +557,8 @@
         function setDefaultDates() {
             const monthStr = String(selectedMonth + 1).padStart(2, '0');
             const today = new Date();
-            const maxDay = new Date(Number(selectedYear), selectedMonth + 1, 0).getDate();
-            const dayNum = Math.min(today.getDate(), maxDay);
-            const dayStr = String(dayNum).padStart(2, '0');
+            const dayStr = String(today.getDate()).padStart(2, '0');
             const defaultDate = `${selectedYear}-${monthStr}-${dayStr}`;
-
             document.getElementById('dateInput').value = defaultDate;
             document.getElementById('debtDateInput').value = defaultDate;
             document.getElementById('owedDateInput').value = defaultDate;
@@ -631,8 +573,8 @@
                 btn.type = 'button';
                 btn.textContent = m.split(' ')[0];
                 btn.className = `py-2 px-1 rounded-xl text-xs font-bold border transition ${
-                    index === selectedMonth
-                    ? 'tab-active shadow-sm'
+                    index === selectedMonth 
+                    ? 'tab-active shadow-sm' 
                     : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                 }`;
                 btn.onclick = () => {
@@ -678,23 +620,17 @@
         // ==================== الرصيد المدور ====================
         function getMonthTotals(year, month) {
             let inc = 0, exp = 0;
-            transactions
-                .filter(t => String(t.year) === String(year) && Number(t.month) === Number(month))
-                .forEach(item => {
-                    const amt = Number(item.amount) || 0;
-                    if (item.type === 'income') inc += amt;
-                    else exp += amt;
-                });
+            transactions.filter(t => t.year === year && t.month === month).forEach(item => {
+                if (item.type === 'income') inc += item.amount;
+                else exp += item.amount;
+            });
             return { inc, exp, net: inc - exp };
         }
 
         function getCarryOverForMonth(year, month) {
             const key = `${year}-${month}`;
             if (manualCarryOvers[key] !== undefined && manualCarryOvers[key] !== null && manualCarryOvers[key] !== "") {
-                const parsed = parseFloat(manualCarryOvers[key]);
-                if (!isNaN(parsed)) {
-                    return { amount: parsed, isManual: true };
-                }
+                return { amount: parseFloat(manualCarryOvers[key]), isManual: true };
             }
             if (month === 0) {
                 return { amount: 0, isManual: false };
@@ -713,15 +649,11 @@
                 delete manualCarryOvers[key];
             } else {
                 const num = parseFloat(input);
-                if (isNaN(num)) {
-                    showToast("يرجى إدخال رقم صحيح.", "error");
-                    return;
-                }
+                if (isNaN(num)) return alert("يرجى إدخال رقم صحيح.");
                 manualCarryOvers[key] = num;
             }
             await syncMetaToCloud();
             renderDashboard();
-            showToast("تم تحديث الرصيد المدور.");
         }
 
         // ==================== حركات المصاريف والإيرادات ====================
@@ -730,11 +662,8 @@
                 await db.collection("personal_finance_abu_amer").add(item);
             } else {
                 transactions.push(item);
-                const savedOk = persistLocal();
+                persistLocal();
                 renderDashboard();
-                if (!savedOk) {
-                    showToast("تمت الإضافة في الجلسة الحالية، لكن المتصفح قيّد التخزين الدائم.", "error");
-                }
             }
         }
 
@@ -759,19 +688,12 @@
             const date = document.getElementById('dateInput').value;
             const note = document.getElementById('noteInput').value.trim();
 
-            if (isNaN(amount) || amount <= 0) {
-                showToast("يرجى إدخال قيمة صحيحة أكبر من صفر.", "error");
-                return;
-            }
-            if (!note) {
-                showToast("يرجى كتابة البيان أو التفاصيل.", "error");
-                return;
-            }
+            if (!amount || amount <= 0) return;
 
             const newItem = {
-                id: Date.now() + Math.floor(Math.random() * 1000),
-                year: String(selectedYear),
-                month: Number(selectedMonth),
+                id: Date.now(),
+                year: selectedYear,
+                month: selectedMonth,
                 type,
                 category,
                 amount,
@@ -783,18 +705,12 @@
             btn.disabled = true;
             btn.textContent = 'جاري الحفظ...';
 
-            try {
-                await saveTransactionItem(newItem);
-                document.getElementById('amountInput').value = '';
-                document.getElementById('noteInput').value = '';
-                showToast(`تم حفظ ${type === 'income' ? 'الإيراد' : 'المصروف'} (${amount.toFixed(2)} د.أ) بنجاح.`);
-            } catch (err) {
-                console.error("Save error:", err);
-                showToast("حدث خطأ أثناء حفظ الحركة.", "error");
-            } finally {
-                btn.disabled = false;
-                btn.textContent = '+ حفظ الحركة';
-            }
+            await saveTransactionItem(newItem);
+
+            document.getElementById('amountInput').value = '';
+            document.getElementById('noteInput').value = '';
+            btn.disabled = false;
+            btn.textContent = '+ حفظ الحركة';
         }
 
         async function deleteTransaction(id, docId) {
@@ -805,7 +721,6 @@
                 transactions = transactions.filter(t => t.id !== id);
                 persistLocal();
                 renderDashboard();
-                showToast("تم حذف الحركة.");
             }
         }
 
@@ -816,10 +731,10 @@
             const amount = parseFloat(document.getElementById('debtAmountInput').value);
             const date = document.getElementById('debtDateInput').value;
             const note = document.getElementById('debtNoteInput').value.trim();
-            if (!person || isNaN(amount) || amount <= 0) return;
+            if (!person || !amount || amount <= 0) return;
 
             debtsList.unshift({
-                id: Date.now() + Math.floor(Math.random() * 1000),
+                id: Date.now(),
                 person,
                 amount,
                 date,
@@ -832,7 +747,6 @@
             document.getElementById('debtAmountInput').value = '';
             document.getElementById('debtNoteInput').value = '';
             renderDebts();
-            showToast("تمت إضافة الدين المستحق لك.");
         }
 
         async function toggleDebtPaid(id) {
@@ -846,21 +760,19 @@
                 const m = String(selectedMonth + 1).padStart(2, '0');
                 const dStr = String(new Date().getDate()).padStart(2, '0');
                 await saveTransactionItem({
-                    id: Date.now() + Math.floor(Math.random() * 1000),
+                    id: Date.now(),
                     debtRefId: id,
-                    year: String(selectedYear),
-                    month: Number(selectedMonth),
+                    year: selectedYear,
+                    month: selectedMonth,
                     type: 'income',
                     category: 'إيرادات إضافية',
-                    amount: Number(target.amount),
+                    amount: target.amount,
                     date: `${selectedYear}-${m}-${dStr}`,
                     note: `سداد دين من ${target.person}${target.note ? ' - ' + target.note : ''}`
                 });
-                showToast("تم تحويل الدين إلى مسدد وإضافته للإيرادات.");
             } else {
                 await removeLinkedTransactions('debtRefId', id);
                 renderDashboard();
-                showToast("تم إرجاع الدين إلى مستحق.");
             }
         }
 
@@ -879,7 +791,7 @@
             let totalUnpaid = 0;
 
             debtsList.forEach(d => {
-                if (!d.paid) totalUnpaid += Number(d.amount) || 0;
+                if (!d.paid) totalUnpaid += d.amount;
             });
             document.getElementById('totalReceivablesEl').textContent = `${totalUnpaid.toFixed(2)} د.أ`;
 
@@ -893,18 +805,18 @@
                 tr.className = `hover:bg-slate-50 ${d.paid ? 'opacity-70' : ''}`;
                 tr.innerHTML = `
                     <td class="py-2.5 px-3 font-bold text-slate-800">${d.person}</td>
-                    <td class="py-2.5 px-3 font-extrabold text-sky-700 whitespace-nowrap">${Number(d.amount).toFixed(2)} د.أ</td>
+                    <td class="py-2.5 px-3 font-extrabold text-sky-700 whitespace-nowrap">${d.amount.toFixed(2)} د.أ</td>
                     <td class="py-2.5 px-3 text-slate-600">
                         <div>${d.date}</div>
                         ${d.note ? `<div class="text-[11px] text-slate-400">${d.note}</div>` : ''}
                     </td>
                     <td class="py-2.5 px-3">
-                        <button type="button" onclick="toggleDebtPaid(${d.id})" class="px-2 py-1 rounded-full text-[11px] font-bold ${d.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                        <button onclick="toggleDebtPaid(${d.id})" class="px-2 py-1 rounded-full text-[11px] font-bold ${d.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
                             ${d.paid ? 'مسدد' : 'مستحق'}
                         </button>
                     </td>
                     <td class="py-2.5 px-3 text-center">
-                        <button type="button" onclick="deleteDebt(${d.id})" class="text-slate-400 hover:text-rose-600 font-bold">حذف</button>
+                        <button onclick="deleteDebt(${d.id})" class="text-slate-400 hover:text-rose-600 font-bold">حذف</button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -918,10 +830,10 @@
             const amount = parseFloat(document.getElementById('owedAmountInput').value);
             const date = document.getElementById('owedDateInput').value;
             const note = document.getElementById('owedNoteInput').value.trim();
-            if (!person || isNaN(amount) || amount <= 0) return;
+            if (!person || !amount || amount <= 0) return;
 
             owedDebtsList.unshift({
-                id: Date.now() + Math.floor(Math.random() * 1000),
+                id: Date.now(),
                 person,
                 amount,
                 date,
@@ -934,7 +846,6 @@
             document.getElementById('owedAmountInput').value = '';
             document.getElementById('owedNoteInput').value = '';
             renderOwedDebts();
-            showToast("تمت إضافة الدين المترتب عليك.");
         }
 
         async function toggleOwedDebtPaid(id) {
@@ -948,21 +859,19 @@
                 const m = String(selectedMonth + 1).padStart(2, '0');
                 const dStr = String(new Date().getDate()).padStart(2, '0');
                 await saveTransactionItem({
-                    id: Date.now() + Math.floor(Math.random() * 1000),
+                    id: Date.now(),
                     owedRefId: id,
-                    year: String(selectedYear),
-                    month: Number(selectedMonth),
+                    year: selectedYear,
+                    month: selectedMonth,
                     type: 'expense',
                     category: 'مصاريف أساسية',
-                    amount: Number(target.amount),
+                    amount: target.amount,
                     date: `${selectedYear}-${m}-${dStr}`,
                     note: `سداد دين لـ ${target.person}${target.note ? ' - ' + target.note : ''}`
                 });
-                showToast("تم تسجيل السداد ضمن المصاريف.");
             } else {
                 await removeLinkedTransactions('owedRefId', id);
                 renderDashboard();
-                showToast("تم إرجاع الالتزام إلى مستحق.");
             }
         }
 
@@ -981,7 +890,7 @@
             let totalUnpaid = 0;
 
             owedDebtsList.forEach(d => {
-                if (!d.paid) totalUnpaid += Number(d.amount) || 0;
+                if (!d.paid) totalUnpaid += d.amount;
             });
             document.getElementById('totalPayablesEl').textContent = `${totalUnpaid.toFixed(2)} د.أ`;
 
@@ -995,18 +904,18 @@
                 tr.className = `hover:bg-slate-50 ${d.paid ? 'opacity-65' : ''}`;
                 tr.innerHTML = `
                     <td class="py-2.5 px-3 font-bold text-slate-800">${d.person}</td>
-                    <td class="py-2.5 px-3 font-extrabold text-rose-700 whitespace-nowrap">${Number(d.amount).toFixed(2)} د.أ</td>
+                    <td class="py-2.5 px-3 font-extrabold text-rose-700 whitespace-nowrap">${d.amount.toFixed(2)} د.أ</td>
                     <td class="py-2.5 px-3 text-slate-600">
                         <div>${d.date}</div>
                         ${d.note ? `<div class="text-[11px] text-slate-400">${d.note}</div>` : ''}
                     </td>
                     <td class="py-2.5 px-3">
-                        <button type="button" onclick="toggleOwedDebtPaid(${d.id})" class="px-2 py-1 rounded-full text-[11px] font-bold ${d.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                        <button onclick="toggleOwedDebtPaid(${d.id})" class="px-2 py-1 rounded-full text-[11px] font-bold ${d.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
                             ${d.paid ? 'مسدد' : 'مستحق'}
                         </button>
                     </td>
                     <td class="py-2.5 px-3 text-center">
-                        <button type="button" onclick="deleteOwedDebt(${d.id})" class="text-slate-400 hover:text-rose-600 font-bold">حذف</button>
+                        <button onclick="deleteOwedDebt(${d.id})" class="text-slate-400 hover:text-rose-600 font-bold">حذف</button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1022,10 +931,10 @@
             const date = document.getElementById('goldDateInput').value;
             const note = document.getElementById('goldNoteInput').value.trim();
 
-            if (isNaN(grams) || grams <= 0) return;
+            if (!grams || grams <= 0) return;
 
             goldEntries.unshift({
-                id: Date.now() + Math.floor(Math.random() * 1000),
+                id: Date.now(),
                 action,
                 grams,
                 karat,
@@ -1037,7 +946,6 @@
             document.getElementById('goldGramsInput').value = '';
             document.getElementById('goldNoteInput').value = '';
             renderGold();
-            showToast("تم تسجيل حركة الذهب.");
         }
 
         async function deleteGoldEntry(id) {
@@ -1053,9 +961,8 @@
             let totalGrams = 0;
 
             goldEntries.forEach(g => {
-                const gr = Number(g.grams) || 0;
-                if (g.action === 'buy') totalGrams += gr;
-                else totalGrams -= gr;
+                if (g.action === 'buy') totalGrams += g.grams;
+                else totalGrams -= g.grams;
             });
 
             document.getElementById('totalGoldGramsEl').textContent = `${totalGrams.toFixed(2)} غرام`;
@@ -1078,10 +985,10 @@
                     </td>
                     <td class="py-2.5 px-3 text-slate-700">${g.note || '-'}</td>
                     <td class="py-2.5 px-3 font-extrabold whitespace-nowrap ${isBuy ? 'text-amber-700' : 'text-rose-600'}">
-                        ${isBuy ? '+' : '-'}${Number(g.grams).toFixed(2)} غ
+                        ${isBuy ? '+' : '-'}${g.grams.toFixed(2)} غ
                     </td>
                     <td class="py-2.5 px-3 text-center">
-                        <button type="button" onclick="deleteGoldEntry(${g.id})" class="text-slate-400 hover:text-rose-600 font-bold">حذف</button>
+                        <button onclick="deleteGoldEntry(${g.id})" class="text-slate-400 hover:text-rose-600 font-bold">حذف</button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1104,9 +1011,7 @@
 
         function renderDashboard() {
             const filter = document.getElementById('filterCategory').value;
-            const monthData = transactions.filter(
-                t => String(t.year) === String(selectedYear) && Number(t.month) === Number(selectedMonth)
-            );
+            const monthData = transactions.filter(t => t.year === selectedYear && t.month === selectedMonth);
 
             let totalIncome = 0;
             let totalExpense = 0;
@@ -1117,13 +1022,12 @@
             INCOME_CATEGORIES.forEach(c => incMap[c] = 0);
 
             monthData.forEach(item => {
-                const amt = Number(item.amount) || 0;
                 if (item.type === 'income') {
-                    totalIncome += amt;
-                    incMap[item.category] = (incMap[item.category] || 0) + amt;
+                    totalIncome += item.amount;
+                    incMap[item.category] = (incMap[item.category] || 0) + item.amount;
                 } else {
-                    totalExpense += amt;
-                    expMap[item.category] = (expMap[item.category] || 0) + amt;
+                    totalExpense += item.amount;
+                    expMap[item.category] = (expMap[item.category] || 0) + item.amount;
                 }
             });
 
@@ -1179,10 +1083,10 @@
                         </td>
                         <td class="py-3 px-3 text-slate-700 font-medium">${item.note}</td>
                         <td class="py-3 px-3 font-extrabold whitespace-nowrap ${isExp ? 'text-rose-600' : 'text-emerald-600'}">
-                            ${isExp ? '-' : '+'}${Number(item.amount).toFixed(2)} د.أ
+                            ${isExp ? '-' : '+'}${item.amount.toFixed(2)} د.أ
                         </td>
                         <td class="py-3 px-3 text-center">
-                            <button type="button" onclick="deleteTransaction(${item.id}, '${item.docId || ''}')" class="text-xs text-slate-400 hover:text-rose-600 font-bold">حذف</button>
+                            <button onclick="deleteTransaction(${item.id}, '${item.docId || ''}')" class="text-xs text-slate-400 hover:text-rose-600 font-bold">حذف</button>
                         </td>
                     `;
                     tbody.appendChild(tr);
@@ -1196,7 +1100,7 @@
 
         function renderAnnualReport() {
             document.getElementById('annualYearTitle').textContent = selectedYear;
-            const yearData = transactions.filter(t => String(t.year) === String(selectedYear));
+            const yearData = transactions.filter(t => t.year === selectedYear);
 
             let annIncome = 0;
             let annExpense = 0;
@@ -1207,13 +1111,12 @@
             INCOME_CATEGORIES.forEach(c => annIncMap[c] = 0);
 
             yearData.forEach(item => {
-                const amt = Number(item.amount) || 0;
                 if (item.type === 'income') {
-                    annIncome += amt;
-                    annIncMap[item.category] = (annIncMap[item.category] || 0) + amt;
+                    annIncome += item.amount;
+                    annIncMap[item.category] = (annIncMap[item.category] || 0) + item.amount;
                 } else {
-                    annExpense += amt;
-                    annExpMap[item.category] = (annExpMap[item.category] || 0) + amt;
+                    annExpense += item.amount;
+                    annExpMap[item.category] = (annExpMap[item.category] || 0) + item.amount;
                 }
             });
 
@@ -1243,19 +1146,90 @@
             tbody.innerHTML = '';
 
             MONTHS.forEach((mName, mIdx) => {
-                const mItems = yearData.filter(t => Number(t.month) === mIdx);
+                const mItems = yearData.filter(t => t.month === mIdx);
                 let mInc = 0, mExp = 0;
                 const mExpMap = {};
                 mItems.forEach(item => {
-                    const amt = Number(item.amount) || 0;
-                    if (item.type === 'income') mInc += amt;
+                    if (item.type === 'income') mInc += item.amount;
                     else {
-                        mExp += amt;
-                        mExpMap[item.category] = (mExpMap[item.category] || 0) + amt;
+                        mExp += item.amount;
+                        mExpMap[item.category] = (mExpMap[item.category] || 0) + item.amount;
                     }
                 });
                 const mNet = mInc - mExp;
                 const mTopExp = getTopCategory(mExpMap, mExp);
 
                 const tr = document.createElement('tr');
-                t
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-3 font-bold text-slate-800">${mName}</td>
+                    <td class="py-3 px-3 font-bold text-emerald-600">${mInc.toFixed(2)} د.أ</td>
+                    <td class="py-3 px-3 font-bold text-rose-600">${mExp.toFixed(2)} د.أ</td>
+                    <td class="py-3 px-3 font-extrabold ${mNet >= 0 ? 'text-slate-900' : 'text-rose-600'}">${mNet.toFixed(2)} د.أ</td>
+                    <td class="py-3 px-3 text-xs font-semibold text-slate-600">
+                        ${mExp > 0 ? `${mTopExp.name} <span class="text-rose-600 font-bold">(${mTopExp.pct}%)</span>` : '-'}
+                    </td>
+                    <td class="py-3 px-3 text-center">
+                        <button onclick="openMonthFromAnnual(${mIdx})" class="text-xs bg-slate-100 hover:bg-slate-900 hover:text-amber-400 text-slate-700 font-bold px-2.5 py-1 rounded-lg transition">
+                            فتح الشهر
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openMonthFromAnnual(monthIdx) {
+            selectedMonth = monthIdx;
+            renderMonths();
+            setDefaultDates();
+            switchView('monthly');
+        }
+
+        function renderBreakdown(elementId, dataMap, total, barColor) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            for (const [cat, val] of Object.entries(dataMap)) {
+                const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                container.innerHTML += `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-slate-700">${cat}</span>
+                            <span class="text-slate-500">${val.toFixed(2)} د.أ (${pct}%)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div class="${barColor} h-2 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function exportCSV() {
+            const targetData = currentView === 'monthly' 
+                ? transactions.filter(t => t.year === selectedYear && t.month === selectedMonth)
+                : transactions.filter(t => t.year === selectedYear);
+
+            if (targetData.length === 0) {
+                alert('لا توجد بيانات للتصدير.');
+                return;
+            }
+            let csv = "\uFEFFالسنة,الشهر,النوع,البند,القيمة,التاريخ,البيان\n";
+            targetData.forEach(t => {
+                const typeAr = t.type === 'expense' ? 'مصروف' : 'إيراد';
+                csv += `${t.year},${MONTHS[t.month]},${typeAr},"${t.category}",${t.amount},${t.date},"${t.note}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            const fileName = currentView === 'monthly' 
+                ? `مصاريف_${MONTHS[selectedMonth]}_${selectedYear}.csv`
+                : `التقرير_السنوي_${selectedYear}.csv`;
+            link.download = fileName;
+            link.click();
+        }
+
+        init();
+    </script>
+</body>
+</html>
