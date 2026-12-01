@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإدارة المالية الشخصية - أبو عامر</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- مكتبات Firebase للمزامنة السحابية -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .tab-active {
+            background-color: #0f172a;
+            color: #fbbf24;
+            border-color: #0f172a;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-14">
+
+    <!-- الهيدر العلوي -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 font-extrabold text-xl">
+                    ₪
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base md:text-lg font-bold text-amber-400">المحفظة المالية الشخصية</h1>
+                        <span id="syncStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">حفظ محلي</span>
+                    </div>
+                    <p class="text-xs text-slate-400">تتبع المصاريف والإيرادات وتحليل الهوامش</p>
+                </div>
+            </div>
+
+            <!-- أزرار التنقل واختيار السنة -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- التبديل بين العرض الشهري والتقرير السنوي -->
+                <div class="flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+                    <button id="navMonthlyBtn" onclick="switchView('monthly')" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-900 transition">
+                        العرض الشهري
+                    </button>
+                    <button id="navAnnualBtn" onclick="switchView('annual')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
+                        التقرير السنوي
+                    </button>
+                </div>
+
+                <!-- اختيار السنة -->
+                <select id="yearSelect" onchange="changeYear()" class="bg-slate-800 border border-slate-700 text-amber-400 font-bold text-sm rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-400">
+                    <option value="2025">2025</option>
+                    <option value="2026" selected>2026</option>
+                    <option value="2027">2027</option>
+                    <option value="2028">2028</option>
+                </select>
+
+                <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition">
+                    تصدير Excel
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 1. واجهة العرض الشهري ==================== -->
+    <main id="monthlyView" class="max-w-6xl mx-auto px-4 mt-6 space-y-6">
+
+        <!-- شريط اختيار الشهر -->
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold text-slate-500">اختر الشهر لعرض وإدارة حركاته:</h2>
+                <span id="currentPeriodLabel" class="text-xs md:text-sm font-extrabold bg-amber-100 text-amber-900 px-3 py-1 rounded-full"></span>
+            </div>
+            <div id="monthsGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12 gap-2"></div>
+        </section>
+
+        <!-- بطاقات الملخص الشهري وهوامش النسب -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border-r-4 border-emerald-500">
+                <p class="text-xs font-bold text-slate-400">إجمالي إيرادات الشهر</p>
+                <p id="totalIncomeEl" class="text-2xl font-extrabold text-emerald-600 mt-1">0.00 <span class="text-xs">د.أ</span></p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border-r-4 border-rose-500">
+                <p class="text-xs font-bold text-slate-400">إجمالي مصاريف الشهر</p>
+                <p id="totalExpenseEl" class="text-2xl font-extrabold text-rose-600 mt-1">0.00 <span class="text-xs">د.أ</span></p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border-r-4 border-slate-800">
+                <p class="text-xs font-bold text-slate-400">صافي الشهر (المتبقي)</p>
+                <p id="netBalanceEl" class="text-2xl font-extrabold text-slate-800 mt-1">0.00 <span class="text-xs">د.أ</span></p>
+            </div>
+
+            <!-- هامش أعلى مصروف شهري -->
+            <div class="bg-rose-50 rounded-2xl p-4 shadow-sm border border-rose-200">
+                <div class="flex items-center justify-between">
+                    <p class="text-xs font-bold text-rose-800">أعلى بند مصروف</p>
+                    <span id="topExpensePctEl" class="text-xs font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-full">0%</span>
+                </div>
+                <p id="topExpenseNameEl" class="text-base font-extrabold text-rose-950 mt-1.5 truncate">لا يوجد بيانات</p>
+                <p id="topExpenseValEl" class="text-xs font-semibold text-rose-700 mt-0.5">0.00 د.أ</p>
+            </div>
+
+            <!-- هامش أعلى إيراد شهري -->
+            <div class="bg-emerald-50 rounded-2xl p-4 shadow-sm border border-emerald-200">
+                <div class="flex items-center justify-between">
+                    <p class="text-xs font-bold text-emerald-800">أعلى مصدر إيراد</p>
+                    <span id="topIncomePctEl" class="text-xs font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded-full">0%</span>
+                </div>
+                <p id="topIncomeNameEl" class="text-base font-extrabold text-emerald-950 mt-1.5 truncate">لا يوجد بيانات</p>
+                <p id="topIncomeValEl" class="text-xs font-semibold text-emerald-700 mt-0.5">0.00 د.أ</p>
+            </div>
+        </section>
+
+        <!-- قسم الإدخال + التحليل وجدول الحركات -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- نموذج الإدخال -->
+            <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 lg:col-span-1 h-fit">
+                <h3 class="text-base font-extrabold text-slate-900 mb-4 border-b pb-2">إضافة حركة جديدة</h3>
+                <form id="transactionForm" onsubmit="addTransaction(event)" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+                        <button type="button" id="btnTypeExpense" onclick="setType('expense')" class="py-2 rounded-lg text-sm font-bold bg-rose-600 text-white shadow transition">
+                            مصروف (-)
+                        </button>
+                        <button type="button" id="btnTypeIncome" onclick="setType('income')" class="py-2 rounded-lg text-sm font-bold text-slate-600 transition">
+                            إيراد (+)
+                        </button>
+                    </div>
+                    <input type="hidden" id="entryType" value="expense">
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">البند / التصنيف</label>
+                        <select id="categorySelect" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-slate-900 bg-white"></select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">القيمة (د.أ)</label>
+                        <input type="number" id="amountInput" step="0.01" min="0.01" required placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:border-slate-900">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
+                        <input type="date" id="dateInput" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-slate-900">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">البيان / التفاصيل</label>
+                        <input type="text" id="noteInput" required placeholder="مثال: فاتورة كهرباء، راتب، صدقة..." class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-slate-900">
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="w-full bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold py-3 rounded-xl shadow transition">
+                        + حفظ الحركة
+                    </button>
+                </form>
+            </section>
+
+            <!-- تحليل النسب المئوية وجدول الحركات -->
+            <section class="lg:col-span-2 space-y-6">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <h3 class="text-base font-extrabold text-slate-900 mb-4">توزيع النسب المئوية للشهر</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="text-xs font-bold text-rose-600 mb-3">تفصيل المصاريف (%)</h4>
+                            <div id="expenseBreakdown" class="space-y-3"></div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-emerald-600 mb-3">تفصيل الإيرادات (%)</h4>
+                            <div id="incomeBreakdown" class="space-y-3"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 class="text-base font-extrabold text-slate-900">سجل الحركات التفصيلي</h3>
+                        <select id="filterCategory" onchange="renderDashboard()" class="text-xs font-bold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50">
+                            <option value="all">عرض الكل</option>
+                            <option value="expense">المصاريف فقط</option>
+                            <option value="income">الإيرادات فقط</option>
+                        </select>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 text-xs border-b border-slate-200">
+                                    <th class="py-3 px-3 rounded-tr-lg">التاريخ</th>
+                                    <th class="py-3 px-3">البند</th>
+                                    <th class="py-3 px-3">البيان</th>
+                                    <th class="py-3 px-3">القيمة</th>
+                                    <th class="py-3 px-3 rounded-tl-lg text-center">إجراء</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ==================== 2. واجهة التقرير السنوي الشامل ==================== -->
+    <main id="annualView" class="max-w-6xl mx-auto px-4 mt-6 space-y-6 hidden">
+        
+        <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-md">
+            <div>
+                <h2 class="text-lg md:text-xl font-extrabold text-amber-400">التقرير المالي السنوي الشامل - سنة <span id="annualYearTitle">2026</span></h2>
+                <p class="text-xs text-slate-300 mt-1">ملخص تراكمي لجميع الأشهر الـ 12 وتحليل الهوامش السنوية</p>
+            </div>
+            <button onclick="switchView('monthly')" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+                ← العودة للإدخال الشهري
+            </button>
+        </div>
+
+        <!-- بطاقات الملخص السنوي -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border-r-4 border-emerald-500">
+                <p class="text-xs font-bold text-slate-400">إجمالي إيرادات السنة</p>
+                <p id="annTotalIncome" class="text-2xl font-extrabold text-emerald-600 mt-1">0.00 <span class="text-xs">د.أ</span></p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border-r-4 border-rose-500">
+                <p class="text-xs font-bold text-slate-400">إجمالي مصاريف السنة</p>
+                <p id="annTotalExpense" class="text-2xl font-extrabold text-rose-600 mt-1">0.00 <span class="text-xs">د.أ</span></p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border-r-4 border-slate-800">
+                <p class="text-xs font-bold text-slate-400">صافي الادخار السنوي</p>
+                <p id="annNetBalance" class="text-2xl font-extrabold text-slate-800 mt-1">0.00 <span class="text-xs">د.أ</span></p>
+            </div>
+
+            <!-- أعلى مصروف في السنة -->
+            <div class="bg-rose-50 rounded-2xl p-4 shadow-sm border border-rose-200">
+                <div class="flex items-center justify-between">
+                    <p class="text-xs font-bold text-rose-800">أعلى مصروف سنوي</p>
+                    <span id="annTopExpPct" class="text-xs font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-full">0%</span>
+                </div>
+                <p id="annTopExpName" class="text-base font-extrabold text-rose-950 mt-1.5 truncate">-</p>
+                <p id="annTopExpVal" class="text-xs font-semibold text-rose-700 mt-0.5">0.00 د.أ</p>
+            </div>
+
+            <!-- أعلى إيراد في السنة -->
+            <div class="bg-emerald-50 rounded-2xl p-4 shadow-sm border border-emerald-200">
+                <div class="flex items-center justify-between">
+                    <p class="text-xs font-bold text-emerald-800">أعلى إيراد سنوي</p>
+                    <span id="annTopIncPct" class="text-xs font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded-full">0%</span>
+                </div>
+                <p id="annTopIncName" class="text-base font-extrabold text-emerald-950 mt-1.5 truncate">-</p>
+                <p id="annTopIncVal" class="text-xs font-semibold text-emerald-700 mt-0.5">0.00 د.أ</p>
+            </div>
+        </section>
+
+        <!-- نسب البنود على مستوى السنة -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-base font-extrabold text-slate-900 mb-4">النسب المئوية التراكمية لبنود السنة</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="text-xs font-bold text-rose-600 mb-3">توزيع مصاريف السنة (%)</h4>
+                    <div id="annExpenseBreakdown" class="space-y-3"></div>
+                </div>
+                <div>
+                    <h4 class="text-xs font-bold text-emerald-600 mb-3">توزيع إيرادات السنة (%)</h4>
+                    <div id="annIncomeBreakdown" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- جدول مقارنة الـ 12 شهراً -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-base font-extrabold text-slate-900 mb-4">ملخص الأداء الشهري على مدار العام</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
+                            <th class="py-3 px-3 rounded-tr-lg">الشهر</th>
+                            <th class="py-3 px-3">إجمالي الإيرادات</th>
+                            <th class="py-3 px-3">إجمالي المصاريف</th>
+                            <th class="py-3 px-3">صافي الشهر</th>
+                            <th class="py-3 px-3">أعلى مصروف بالشهر (ونسبته)</th>
+                            <th class="py-3 px-3 rounded-tl-lg text-center">التفاصيل</th>
+                        </tr>
+                    </thead>
+                    <tbody id="annualMonthsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // ==================== إعدادات Firebase السحابية ====================
+        // ضع إعدادات مشروع Firebase الخاص بك هنا لتفعيل المزامنة بين الهاتف والكمبيوتر:
+        const firebaseConfig = {
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        let db = null;
+        let useFirebase = false;
+
+        if (firebaseConfig.apiKey && firebaseConfig.projectId) {
+            try {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                useFirebase = true;
+                const badge = document.getElementById('syncStatusBadge');
+                badge.textContent = 'متصل بالسحابة ☁️';
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+            } catch (err) {
+                console.error("Firebase init error:", err);
+            }
+        }
+
+        // ==================== الثوابت والمتغيرات ====================
+        const MONTHS = [
+            "يناير (1)", "فبراير (2)", "مارس (3)", "أبريل (4)",
+            "مايو (5)", "يونيو (6)", "يوليو (7)", "أغسطس (8)",
+            "سبتمبر (9)", "أكتوبر (10)", "نوفمبر (11)", "ديسمبر (12)"
+        ];
+
+        const EXPENSE_CATEGORIES = [
+            "تبرعات + صدقات",
+            "مصاريف شخصية",
+            "مصاريف بيت",
+            "مصاريف زوجة",
+            "مصاريف أساسية"
+        ];
+
+        const INCOME_CATEGORIES = [
+            "إيرادات ثابتة",
+            "إيرادات إضافية"
+        ];
+
+        let selectedYear = "2026";
+        let selectedMonth = new Date().getMonth();
+        let currentView = "monthly";
+        let transactions = JSON.parse(localStorage.getItem('abuAmerFinanceData')) || [];
+
+        // ==================== التهيئة وجلب البيانات ====================
+        function init() {
+            document.getElementById('yearSelect').value = selectedYear;
+            setType('expense');
+            renderMonths();
+            setDefaultDateInput();
+
+            if (useFirebase) {
+                // استماع لحظي للتغييرات من السحابة
+                db.collection("personal_finance_abu_amer").onSnapshot((snapshot) => {
+                    transactions = [];
+                    snapshot.forEach((doc) => {
+                        transactions.push({ docId: doc.id, ...doc.data() });
+                    });
+                    localStorage.setItem('abuAmerFinanceData', JSON.stringify(transactions));
+                    refreshCurrentView();
+                });
+            } else {
+                refreshCurrentView();
+            }
+        }
+
+        function switchView(view) {
+            currentView = view;
+            const monthlyEl = document.getElementById('monthlyView');
+            const annualEl = document.getElementById('annualView');
+            const btnM = document.getElementById('navMonthlyBtn');
+            const btnA = document.getElementById('navAnnualBtn');
+
+            if (view === 'monthly') {
+                monthlyEl.classList.remove('hidden');
+                annualEl.classList.add('hidden');
+                btnM.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-900 transition';
+                btnA.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+                renderDashboard();
+            } else {
+                monthlyEl.classList.add('hidden');
+                annualEl.classList.remove('hidden');
+                btnA.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-900 transition';
+                btnM.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+                renderAnnualReport();
+            }
+        }
+
+        function refreshCurrentView() {
+            if (currentView === 'monthly') renderDashboard();
+            else renderAnnualReport();
+        }
+
+        function setDefaultDateInput() {
+            const monthStr = String(selectedMonth + 1).padStart(2, '0');
+            const today = new Date();
+            const dayStr = String(today.getDate()).padStart(2, '0');
+            document.getElementById('dateInput').value = `${selectedYear}-${monthStr}-${dayStr}`;
+        }
+
+        function renderMonths() {
+            const grid = document.getElementById('monthsGrid');
+            grid.innerHTML = '';
+            MONTHS.forEach((m, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = m.split(' ')[0];
+                btn.className = `py-2 px-1 rounded-xl text-xs font-bold border transition ${
+                    index === selectedMonth 
+                    ? 'tab-active shadow-sm' 
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`;
+                btn.onclick = () => {
+                    selectedMonth = index;
+                    renderMonths();
+                    setDefaultDateInput();
+                    renderDashboard();
+                };
+                grid.appendChild(btn);
+            });
+            document.getElementById('currentPeriodLabel').textContent = `${MONTHS[selectedMonth]} - ${selectedYear}`;
+        }
+
+        function changeYear() {
+            selectedYear = document.getElementById('yearSelect').value;
+            renderMonths();
+            setDefaultDateInput();
+            refreshCurrentView();
+        }
+
+        function setType(type) {
+            document.getElementById('entryType').value = type;
+            const btnExp = document.getElementById('btnTypeExpense');
+            const btnInc = document.getElementById('btnTypeIncome');
+            const catSelect = document.getElementById('categorySelect');
+
+            catSelect.innerHTML = '';
+            if (type === 'expense') {
+                btnExp.className = 'py-2 rounded-lg text-sm font-bold bg-rose-600 text-white shadow transition';
+                btnInc.className = 'py-2 rounded-lg text-sm font-bold text-slate-600 transition';
+                EXPENSE_CATEGORIES.forEach(c => {
+                    catSelect.innerHTML += `<option value="${c}">${c}</option>`;
+                });
+            } else {
+                btnInc.className = 'py-2 rounded-lg text-sm font-bold bg-emerald-600 text-white shadow transition';
+                btnExp.className = 'py-2 rounded-lg text-sm font-bold text-slate-600 transition';
+                INCOME_CATEGORIES.forEach(c => {
+                    catSelect.innerHTML += `<option value="${c}">${c}</option>`;
+                });
+            }
+        }
+
+        // ==================== إضافة وحذف الحركات ====================
+        async function addTransaction(e) {
+            e.preventDefault();
+            const type = document.getElementById('entryType').value;
+            const category = document.getElementById('categorySelect').value;
+            const amount = parseFloat(document.getElementById('amountInput').value);
+            const date = document.getElementById('dateInput').value;
+            const note = document.getElementById('noteInput').value.trim();
+
+            if (!amount || amount <= 0) return;
+
+            const newItem = {
+                id: Date.now(),
+                year: selectedYear,
+                month: selectedMonth,
+                type,
+                category,
+                amount,
+                date,
+                note
+            };
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'جاري الحفظ...';
+
+            if (useFirebase) {
+                await db.collection("personal_finance_abu_amer").add(newItem);
+            } else {
+                transactions.push(newItem);
+                localStorage.setItem('abuAmerFinanceData', JSON.stringify(transactions));
+                renderDashboard();
+            }
+
+            document.getElementById('amountInput').value = '';
+            document.getElementById('noteInput').value = '';
+            btn.disabled = false;
+            btn.textContent = '+ حفظ الحركة';
+        }
+
+        async function deleteTransaction(id, docId) {
+            if (!confirm('هل أنت متأكد من حذف هذه الحركة؟')) return;
+
+            if (useFirebase && docId) {
+                await db.collection("personal_finance_abu_amer").doc(docId).delete();
+            } else {
+                transactions = transactions.filter(t => t.id !== id);
+                localStorage.setItem('abuAmerFinanceData', JSON.stringify(transactions));
+                renderDashboard();
+            }
+        }
+
+        // ==================== دوال الحساب والعرض الشهري ====================
+        function getTopCategory(map, total) {
+            let topName = "لا يوجد";
+            let topVal = 0;
+            for (const [cat, val] of Object.entries(map)) {
+                if (val > topVal) {
+                    topVal = val;
+                    topName = cat;
+                }
+            }
+            const pct = total > 0 ? ((topVal / total) * 100).toFixed(1) : 0;
+            return { name: topVal > 0 ? topName : "لا يوجد بيانات", val: topVal, pct };
+        }
+
+        function renderDashboard() {
+            const filter = document.getElementById('filterCategory').value;
+            const monthData = transactions.filter(t => t.year === selectedYear && t.month === selectedMonth);
+
+            let totalIncome = 0;
+            let totalExpense = 0;
+            const expMap = {};
+            const incMap = {};
+
+            EXPENSE_CATEGORIES.forEach(c => expMap[c] = 0);
+            INCOME_CATEGORIES.forEach(c => incMap[c] = 0);
+
+            monthData.forEach(item => {
+                if (item.type === 'income') {
+                    totalIncome += item.amount;
+                    incMap[item.category] = (incMap[item.category] || 0) + item.amount;
+                } else {
+                    totalExpense += item.amount;
+                    expMap[item.category] = (expMap[item.category] || 0) + item.amount;
+                }
+            });
+
+            const net = totalIncome - totalExpense;
+
+            document.getElementById('totalIncomeEl').innerHTML = `${totalIncome.toFixed(2)} <span class="text-xs">د.أ</span>`;
+            document.getElementById('totalExpenseEl').innerHTML = `${totalExpense.toFixed(2)} <span class="text-xs">د.أ</span>`;
+            
+            const netEl = document.getElementById('netBalanceEl');
+            netEl.innerHTML = `${net.toFixed(2)} <span class="text-xs">د.أ</span>`;
+            netEl.className = `text-2xl font-extrabold mt-1 ${net >= 0 ? 'text-slate-900' : 'text-rose-600'}`;
+
+            const topExp = getTopCategory(expMap, totalExpense);
+            document.getElementById('topExpenseNameEl').textContent = topExp.name;
+            document.getElementById('topExpenseValEl').textContent = `${topExp.val.toFixed(2)} د.أ`;
+            document.getElementById('topExpensePctEl').textContent = `${topExp.pct}%`;
+
+            const topInc = getTopCategory(incMap, totalIncome);
+            document.getElementById('topIncomeNameEl').textContent = topInc.name;
+            document.getElementById('topIncomeValEl').textContent = `${topInc.val.toFixed(2)} د.أ`;
+            document.getElementById('topIncomePctEl').textContent = `${topInc.pct}%`;
+
+            renderBreakdown('expenseBreakdown', expMap, totalExpense, 'bg-rose-500');
+            renderBreakdown('incomeBreakdown', incMap, totalIncome, 'bg-emerald-500');
+
+            const tbody = document.getElementById('transactionsTableBody');
+            tbody.innerHTML = '';
+
+            const filteredData = monthData
+                .filter(t => filter === 'all' || t.type === filter)
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400 font-semibold">لا توجد حركات مسجلة في هذا الشهر</td></tr>`;
+                return;
+            }
+
+            filteredData.forEach(item => {
+                const isExp = item.type === 'expense';
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-3 text-xs font-semibold text-slate-500 whitespace-nowrap">${item.date}</td>
+                    <td class="py-3 px-3">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full ${isExp ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
+                            ${item.category}
+                        </span>
+                    </td>
+                    <td class="py-3 px-3 text-slate-700 font-medium">${item.note}</td>
+                    <td class="py-3 px-3 font-extrabold whitespace-nowrap ${isExp ? 'text-rose-600' : 'text-emerald-600'}">
+                        ${isExp ? '-' : '+'}${item.amount.toFixed(2)} د.أ
+                    </td>
+                    <td class="py-3 px-3 text-center">
+                        <button onclick="deleteTransaction(${item.id}, '${item.docId || ''}')" class="text-xs text-slate-400 hover:text-rose-600 font-bold">حذف</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ==================== التقرير السنوي الشامل ====================
+        function renderAnnualReport() {
+            document.getElementById('annualYearTitle').textContent = selectedYear;
+            const yearData = transactions.filter(t => t.year === selectedYear);
+
+            let annIncome = 0;
+            let annExpense = 0;
+            const annExpMap = {};
+            const annIncMap = {};
+
+            EXPENSE_CATEGORIES.forEach(c => annExpMap[c] = 0);
+            INCOME_CATEGORIES.forEach(c => annIncMap[c] = 0);
+
+            yearData.forEach(item => {
+                if (item.type === 'income') {
+                    annIncome += item.amount;
+                    annIncMap[item.category] = (annIncMap[item.category] || 0) + item.amount;
+                } else {
+                    annExpense += item.amount;
+                    annExpMap[item.category] = (annExpMap[item.category] || 0) + item.amount;
+                }
+            });
+
+            const annNet = annIncome - annExpense;
+
+            document.getElementById('annTotalIncome').innerHTML = `${annIncome.toFixed(2)} <span class="text-xs">د.أ</span>`;
+            document.getElementById('annTotalExpense').innerHTML = `${annExpense.toFixed(2)} <span class="text-xs">د.أ</span>`;
+            
+            const netEl = document.getElementById('annNetBalance');
+            netEl.innerHTML = `${annNet.toFixed(2)} <span class="text-xs">د.أ</span>`;
+            netEl.className = `text-2xl font-extrabold mt-1 ${annNet >= 0 ? 'text-slate-900' : 'text-rose-600'}`;
+
+            const topAnnExp = getTopCategory(annExpMap, annExpense);
+            document.getElementById('annTopExpName').textContent = topAnnExp.name;
+            document.getElementById('annTopExpVal').textContent = `${topAnnExp.val.toFixed(2)} د.أ`;
+            document.getElementById('annTopExpPct').textContent = `${topAnnExp.pct}%`;
+
+            const topAnnInc = getTopCategory(annIncMap, annIncome);
+            document.getElementById('annTopIncName').textContent = topAnnInc.name;
+            document.getElementById('annTopIncVal').textContent = `${topAnnInc.val.toFixed(2)} د.أ`;
+            document.getElementById('annTopIncPct').textContent = `${topAnnInc.pct}%`;
+
+            renderBreakdown('annExpenseBreakdown', annExpMap, annExpense, 'bg-rose-500');
+            renderBreakdown('annIncomeBreakdown', annIncMap, annIncome, 'bg-emerald-500');
+
+            // جدول مقارنة الـ 12 شهراً
+            const tbody = document.getElementById('annualMonthsTableBody');
+            tbody.innerHTML = '';
+
+            MONTHS.forEach((mName, mIdx) => {
+                const mItems = yearData.filter(t => t.month === mIdx);
+                let mInc = 0, mExp = 0;
+                const mExpMap = {};
+                mItems.forEach(item => {
+                    if (item.type === 'income') mInc += item.amount;
+                    else {
+                        mExp += item.amount;
+                        mExpMap[item.category] = (mExpMap[item.category] || 0) + item.amount;
+                    }
+                });
+                const mNet = mInc - mExp;
+                const mTopExp = getTopCategory(mExpMap, mExp);
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-3 font-bold text-slate-800">${mName}</td>
+                    <td class="py-3 px-3 font-bold text-emerald-600">${mInc.toFixed(2)} د.أ</td>
+                    <td class="py-3 px-3 font-bold text-rose-600">${mExp.toFixed(2)} د.أ</td>
+                    <td class="py-3 px-3 font-extrabold ${mNet >= 0 ? 'text-slate-900' : 'text-rose-600'}">${mNet.toFixed(2)} د.أ</td>
+                    <td class="py-3 px-3 text-xs font-semibold text-slate-600">
+                        ${mExp > 0 ? `${mTopExp.name} <span class="text-rose-600 font-bold">(${mTopExp.pct}%)</span>` : '-'}
+                    </td>
+                    <td class="py-3 px-3 text-center">
+                        <button onclick="openMonthFromAnnual(${mIdx})" class="text-xs bg-slate-100 hover:bg-slate-900 hover:text-amber-400 text-slate-700 font-bold px-2.5 py-1 rounded-lg transition">
+                            فتح الشهر
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openMonthFromAnnual(monthIdx) {
+            selectedMonth = monthIdx;
+            renderMonths();
+            setDefaultDateInput();
+            switchView('monthly');
+        }
+
+        function renderBreakdown(elementId, dataMap, total, barColor) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            for (const [cat, val] of Object.entries(dataMap)) {
+                const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                container.innerHTML += `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-slate-700">${cat}</span>
+                            <span class="text-slate-500">${val.toFixed(2)} د.أ (${pct}%)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div class="${barColor} h-2 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function exportCSV() {
+            const targetData = currentView === 'monthly' 
+                ? transactions.filter(t => t.year === selectedYear && t.month === selectedMonth)
+                : transactions.filter(t => t.year === selectedYear);
+
+            if (targetData.length === 0) {
+                alert('لا توجد بيانات للتصدير.');
+                return;
+            }
+            let csv = "\uFEFFالسنة,الشهر,النوع,البند,القيمة,التاريخ,البيان\n";
+            targetData.forEach(t => {
+                const typeAr = t.type === 'expense' ? 'مصروف' : 'إيراد';
+                csv += `${t.year},${MONTHS[t.month]},${typeAr},"${t.category}",${t.amount},${t.date},"${t.note}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            const fileName = currentView === 'monthly' 
+                ? `مصاريف_${MONTHS[selectedMonth]}_${selectedYear}.csv`
+                : `التقرير_السنوي_${selectedYear}.csv`;
+            link.download = fileName;
+            link.click();
+        }
+
+        init();
+    </script>
+</body>
+</html>
