@@ -505,7 +505,6 @@
             const banner = document.getElementById('toastBanner');
             const inner = document.getElementById('toastInner');
             const textEl = document.getElementById('toastMessage');
-            if (!banner || !inner || !textEl) return;
             textEl.textContent = msg;
 
             if (variant === 'error') {
@@ -522,8 +521,7 @@
         }
 
         function hideToast() {
-            const banner = document.getElementById('toastBanner');
-            if (banner) banner.classList.add('hidden');
+            document.getElementById('toastBanner').classList.add('hidden');
         }
 
         function persistLocal() {
@@ -540,69 +538,35 @@
             }
         }
 
-        function renderMonths() {
-            const grid = document.getElementById('monthsGrid');
-            const label = document.getElementById('currentPeriodLabel');
-            if (!grid) return;
-
-            grid.innerHTML = '';
-            MONTHS.forEach((m, index) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.textContent = m.split(' ')[0];
-                btn.className = `py-2 px-1 rounded-xl text-xs font-bold border transition ${
-                    index === selectedMonth
-                    ? 'tab-active shadow-sm'
-                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                }`;
-                btn.onclick = () => {
-                    selectedMonth = index;
-                    renderMonths();
-                    setDefaultDates();
-                    renderDashboard();
-                };
-                grid.appendChild(btn);
-            });
-            if (label) {
-                label.textContent = `${MONTHS[selectedMonth]} - ${selectedYear}`;
-            }
-        }
-
         function init() {
-            try {
-                const yearSel = document.getElementById('yearSelect');
-                if (yearSel) yearSel.value = selectedYear;
-                setType('expense');
-                renderMonths();
-                setDefaultDates();
+            document.getElementById('yearSelect').value = selectedYear;
+            setType('expense');
+            renderMonths();
+            setDefaultDates();
 
-                if (useFirebase) {
-                    db.collection("personal_finance_abu_amer").onSnapshot((snapshot) => {
-                        transactions = [];
-                        snapshot.forEach((doc) => {
-                            transactions.push({ docId: doc.id, ...doc.data() });
-                        });
+            if (useFirebase) {
+                db.collection("personal_finance_abu_amer").onSnapshot((snapshot) => {
+                    transactions = [];
+                    snapshot.forEach((doc) => {
+                        transactions.push({ docId: doc.id, ...doc.data() });
+                    });
+                    persistLocal();
+                    refreshCurrentView();
+                });
+
+                db.collection("personal_finance_meta").doc("state").onSnapshot((doc) => {
+                    if (doc.exists) {
+                        const data = doc.data();
+                        if (data.manualCarryOvers) manualCarryOvers = data.manualCarryOvers;
+                        if (data.debtsList) debtsList = data.debtsList;
+                        if (data.owedDebtsList) owedDebtsList = data.owedDebtsList;
+                        if (data.goldEntries) goldEntries = data.goldEntries;
                         persistLocal();
                         refreshCurrentView();
-                    });
-
-                    db.collection("personal_finance_meta").doc("state").onSnapshot((doc) => {
-                        if (doc.exists) {
-                            const data = doc.data();
-                            if (data.manualCarryOvers) manualCarryOvers = data.manualCarryOvers;
-                            if (data.debtsList) debtsList = data.debtsList;
-                            if (data.owedDebtsList) owedDebtsList = data.owedDebtsList;
-                            if (data.goldEntries) goldEntries = data.goldEntries;
-                            persistLocal();
-                            refreshCurrentView();
-                        }
-                    });
-                } else {
-                    refreshCurrentView();
-                }
-            } catch (err) {
-                console.error("Init error:", err);
-                renderMonths();
+                    }
+                });
+            } else {
+                refreshCurrentView();
             }
         }
 
@@ -653,33 +617,48 @@
             const dayStr = String(dayNum).padStart(2, '0');
             const defaultDate = `${selectedYear}-${monthStr}-${dayStr}`;
 
-            const dateEl = document.getElementById('dateInput');
-            const debtDateEl = document.getElementById('debtDateInput');
-            const owedDateEl = document.getElementById('owedDateInput');
-            const goldDateEl = document.getElementById('goldDateInput');
+            document.getElementById('dateInput').value = defaultDate;
+            document.getElementById('debtDateInput').value = defaultDate;
+            document.getElementById('owedDateInput').value = defaultDate;
+            document.getElementById('goldDateInput').value = defaultDate;
+        }
 
-            if (dateEl) dateEl.value = defaultDate;
-            if (debtDateEl) debtDateEl.value = defaultDate;
-            if (owedDateEl) owedDateEl.value = defaultDate;
-            if (goldDateEl) goldDateEl.value = defaultDate;
+        function renderMonths() {
+            const grid = document.getElementById('monthsGrid');
+            grid.innerHTML = '';
+            MONTHS.forEach((m, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = m.split(' ')[0];
+                btn.className = `py-2 px-1 rounded-xl text-xs font-bold border transition ${
+                    index === selectedMonth
+                    ? 'tab-active shadow-sm'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`;
+                btn.onclick = () => {
+                    selectedMonth = index;
+                    renderMonths();
+                    setDefaultDates();
+                    renderDashboard();
+                };
+                grid.appendChild(btn);
+            });
+            document.getElementById('currentPeriodLabel').textContent = `${MONTHS[selectedMonth]} - ${selectedYear}`;
         }
 
         function changeYear() {
-            const yearSel = document.getElementById('yearSelect');
-            if (yearSel) selectedYear = yearSel.value;
+            selectedYear = document.getElementById('yearSelect').value;
             renderMonths();
             setDefaultDates();
             refreshCurrentView();
         }
 
         function setType(type) {
-            const typeInput = document.getElementById('entryType');
-            if (typeInput) typeInput.value = type;
+            document.getElementById('entryType').value = type;
             const btnExp = document.getElementById('btnTypeExpense');
             const btnInc = document.getElementById('btnTypeIncome');
             const catSelect = document.getElementById('categorySelect');
 
-            if (!catSelect) return;
             catSelect.innerHTML = '';
             if (type === 'expense') {
                 btnExp.className = 'py-2 rounded-lg text-sm font-bold bg-rose-600 text-white shadow transition';
@@ -896,7 +875,6 @@
 
         function renderDebts() {
             const tbody = document.getElementById('debtsTableBody');
-            if (!tbody) return;
             tbody.innerHTML = '';
             let totalUnpaid = 0;
 
@@ -999,7 +977,6 @@
 
         function renderOwedDebts() {
             const tbody = document.getElementById('owedDebtsTableBody');
-            if (!tbody) return;
             tbody.innerHTML = '';
             let totalUnpaid = 0;
 
@@ -1072,7 +1049,6 @@
 
         function renderGold() {
             const tbody = document.getElementById('goldTableBody');
-            if (!tbody) return;
             tbody.innerHTML = '';
             let totalGrams = 0;
 
@@ -1260,4 +1236,26 @@
             document.getElementById('annTopIncVal').textContent = `${topAnnInc.val.toFixed(2)} د.أ`;
             document.getElementById('annTopIncPct').textContent = `${topAnnInc.pct}%`;
 
-            renderBreakdown('annExpenseBreakdown'
+            renderBreakdown('annExpenseBreakdown', annExpMap, annExpense, 'bg-rose-500');
+            renderBreakdown('annIncomeBreakdown', annIncMap, annIncome, 'bg-emerald-500');
+
+            const tbody = document.getElementById('annualMonthsTableBody');
+            tbody.innerHTML = '';
+
+            MONTHS.forEach((mName, mIdx) => {
+                const mItems = yearData.filter(t => Number(t.month) === mIdx);
+                let mInc = 0, mExp = 0;
+                const mExpMap = {};
+                mItems.forEach(item => {
+                    const amt = Number(item.amount) || 0;
+                    if (item.type === 'income') mInc += amt;
+                    else {
+                        mExp += amt;
+                        mExpMap[item.category] = (mExpMap[item.category] || 0) + amt;
+                    }
+                });
+                const mNet = mInc - mExp;
+                const mTopExp = getTopCategory(mExpMap, mExp);
+
+                const tr = document.createElement('tr');
+                t
